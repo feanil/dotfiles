@@ -184,6 +184,23 @@ it is resent as a valid value.
   acceptance is **per advisory**: accepting on one does not carry to another.
   Add credits well before publishing so there is time to accept.
 
+## Collaborators
+
+A reviewer needs access to the advisory and its temporary fork. Both come
+from being a collaborator on the advisory; collaborators are not credits and
+get no mention on the published page unless credited separately.
+
+```bash
+gh api repos/OWNER/REPO/security-advisories/GHSA-xxxx-xxxx-xxxx -X PATCH \
+  --input <(jq -n '{collaborating_users: ["reviewer-login"]}') \
+  --jq '.collaborating_users[].login'
+```
+
+`collaborating_users` is the **whole list**, not an addition: read
+`.collaborating_users[].login` first and send it back with the new login
+appended, or the others lose access. `collaborating_teams` works the same
+way with team slugs.
+
 ## Comments
 
 `GET …/comments` works and returns each comment with an `html_url` ending in
