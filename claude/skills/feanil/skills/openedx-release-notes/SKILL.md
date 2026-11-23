@@ -126,8 +126,8 @@ uv run <this dir>/scripts/render.py --rst <scratch>/draft.rst --gaps <scratch>/g
     --json <scratch>/notes.json -o <scratch>/notes.html
 ```
 
-The page has one block per RST section with a copy button, "Copy all
-RST", and the gaps below. When the Artifact tool is available, publish
+The page shows each section formatted for reading, not as raw RST, with
+a "Copy RST" button per section, "Copy all RST", and the gaps below. When the Artifact tool is available, publish
 `notes.html` as an artifact and give the link; republish to the same path
 on later runs so the link stays the same. Otherwise hand over the HTML
 file.

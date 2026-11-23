@@ -6,8 +6,8 @@
 
     uv run render.py --rst draft.rst --gaps gaps.md --json notes.json -o notes.html
 
-The page has the RST split by top-level section (``****`` underlines), each
-in its own block with a copy button, a "Copy all RST" button, and the gaps
+The page renders each top-level section (``****`` underlines) as HTML, each
+with a button that copies its RST, a "Copy all RST" button, and the gaps
 rendered below. --json is the collector's output and fills in the window
 and counts; it is optional. The HTML is self-contained, written for the
 Artifact tool's skeleton (no <html>/<head>/<body>), and also opens fine as
@@ -34,6 +34,59 @@ def split_sections(rst: str) -> list[tuple[str, str]]:
         end = starts[n + 1] if n + 1 < len(starts) else len(lines)
         out.append((lines[s].strip(), "\n".join(lines[s:end]).strip("\n")))
     return out
+
+
+def rst_inline(text: str) -> str:
+    t = html.escape(text, quote=False)
+    t = re.sub(r"`([^`]+?)\s*&lt;(https?://[^&\s]+)&gt;`_",
+               lambda m: f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>', t)
+    t = re.sub(r"``(.+?)``", r"<code>\1</code>", t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    return t
+
+
+LIST_MARK = re.compile(r"^(\* |#\. )")
+
+
+def rst_blocks(lines: list[str]) -> str:
+    """Render the subset the drafts use: paragraphs, * and #. lists, nesting by indent."""
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        m = LIST_MARK.match(line)
+        if m:
+            tag = "ol" if m.group(1) == "#. " else "ul"
+            items = []
+            while i < len(lines) and (m := LIST_MARK.match(lines[i])) and (("ol" if m.group(1) == "#. " else "ul") == tag):
+                w = len(m.group(1))
+                item = [lines[i][w:]]
+                i += 1
+                while i < len(lines) and (not lines[i].strip() or lines[i].startswith(" " * w)):
+                    if not lines[i].strip() and (i + 1 >= len(lines) or not lines[i + 1].startswith(" " * w)):
+                        break
+                    item.append(lines[i][w:])
+                    i += 1
+                items.append(f"<li>{rst_blocks(item)}</li>")
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+            out.append(f"<{tag}>{''.join(items)}</{tag}>")
+            continue
+        para = []
+        while i < len(lines) and lines[i].strip() and not LIST_MARK.match(lines[i]):
+            para.append(lines[i].strip())
+            i += 1
+        text = rst_inline(" ".join(para))
+        cls = ' class="action"' if text.startswith("<strong>Action for operators") else ""
+        out.append(f"<p{cls}>{text}</p>")
+    return "".join(out)
+
+
+def section_html(body: str) -> str:
+    lines = body.split("\n")[2:]  # drop the title and its underline
+    return rst_blocks(lines)
 
 
 def count_entries(body: str) -> int:
@@ -144,11 +197,17 @@ section.rst { display: grid; gap: 10px; scroll-margin-top: 16px; }
 .sec-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .sec-head .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sec-head .right { display: flex; gap: 12px; align-items: baseline; }
-pre {
-  margin: 0; background: var(--well); color: var(--ink); border-radius: 6px;
-  padding: 16px; overflow: auto; max-height: 32rem;
-  font: 13px/1.6 var(--font-mono); white-space: pre; tab-size: 2;
-}
+.prose > ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.prose > ul > li { padding-block: 18px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.prose > ul > li:last-child { border-bottom: 0; }
+.prose p { margin: 0; max-width: 72ch; }
+.prose > ul > li > p:first-child strong:first-child { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.prose li ul, .prose li ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+.prose li li p { display: inline; }
+.prose a { color: var(--accent); text-underline-offset: 2px; }
+.prose code { overflow-wrap: anywhere; }
+.prose p.action { background: var(--well); border-radius: 6px; padding: 10px 14px; }
+.prose p.action strong { color: var(--accent); }
 .gaps { display: grid; gap: 4px; border-top: 3px solid var(--warn); padding-top: 16px; }
 .gaps p, .gaps li { max-width: 72ch; }
 .gaps ul { padding-left: 20px; margin: 4px 0; display: grid; gap: 6px; }
@@ -177,14 +236,11 @@ async function copy(text, label) {
   }
   say('Copied ' + label);
 }
+const RST = JSON.parse(document.getElementById('rst-data').textContent);
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
   const id = b.dataset.copy;
-  if (id === 'all') {
-    const text = [...document.querySelectorAll('pre[data-rst]')].map(p => p.textContent).join('\n\n');
-    copy(text + '\n', 'all sections');
-  } else {
-    copy(document.getElementById(id).textContent + '\n', b.dataset.label);
-  }
+  if (id === 'all') copy(RST.join('\n\n') + '\n', 'all sections as RST');
+  else copy(RST[Number(id)] + '\n', b.dataset.label + ' as RST');
 }));
 """
 
@@ -227,9 +283,10 @@ def main() -> None:
 <section class="rst" id="s{i}">
   <div class="sec-head"><h2>{html.escape(title)}</h2>
     <div class="right"><span class="count">{n} {'entry' if n == 1 else 'entries'}</span>
-    <button type="button" id="copy-s{i}" data-copy="rst{i}" data-label="{html.escape(title)}">Copy section</button></div></div>
-  <pre id="rst{i}" data-rst>{html.escape(body)}</pre>
+    <button type="button" id="copy-s{i}" data-copy="{i}" data-label="{html.escape(title)}">Copy RST</button></div></div>
+  <div class="prose">{section_html(body)}</div>
 </section>""")
+    rst_data = json.dumps([b for _, b in sections]).replace("</", "<\\/")
 
     gaps_html = f'<section class="gaps" id="gaps"><h2>Gaps</h2><p class="lede">What the pipeline lost or could not settle. Feedback for the DEPR process and the person writing the notes, not text for the notes.</p>{md_to_html(gaps)}</section>' if gaps else ""
     stamp = dt.date.today().isoformat()
@@ -244,7 +301,7 @@ def main() -> None:
 <header>
   <div class="eyebrow">dev_op_release_notes.rst · draft {stamp}</div>
   <h1>{release} developer &amp; operator notes</h1>
-  <p class="lede">Entries for changes merged since the last release cut, in the docs.openedx.org RST style. Copy a section, or all of it, into <code>source/community/release_notes/{release.lower()}/dev_op_release_notes.rst</code> and edit from there.</p>
+  <p class="lede">Entries for changes merged since the last release cut. The copy buttons give the reStructuredText for a section, or for all of it, ready to paste into <code>source/community/release_notes/{release.lower()}/dev_op_release_notes.rst</code>.</p>
   <div class="facts">{' '.join(f'<div>{f}</div>' for f in facts)}</div>
   <div class="toolbar"><button type="button" id="copy-all" class="primary" data-copy="all">Copy all RST</button></div>
   <nav>{nav}</nav>
@@ -253,6 +310,7 @@ def main() -> None:
 {gaps_html}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="rst-data">{rst_data}</script>
 <script>{JS}</script>
 """
     with open(a.out, "w") as f:
