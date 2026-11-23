@@ -100,20 +100,43 @@ Link the PR and the DEPR ticket on every entry; the Verawood notes had
 thirteen removals and no ticket links, and that is the gap this exists to
 close. Name settings and toggles exactly, with their old and new defaults.
 
-Write `<scratch>/gaps.md` alongside it:
+Before writing an entry, check the PR was not also backported to the
+previous release branch (search `is:pr base:release/<previous> <title>` or
+look for "[Backport]" PRs naming it). A backported change already shipped;
+list it in gaps instead of drafting it silently. Wiki entries are leads,
+not facts: confirm the PR they cite has merged.
 
+Write `<scratch>/gaps.md` alongside it, in plain markdown (`##` headings,
+`-` bullets, links, `code`, `**bold**`; that is all the renderer reads):
+
+- Wiki entries citing PRs that have not merged.
+- Changes also backported to the previous release.
 - Plan Completed tickets with no PR in the window: someone has to find
   where the removal landed, or move the ticket back.
-- Removal-looking PRs with no DEPR ticket: either a ticket is missing or
-  the PR should link the one that exists.
-- Entries on the wiki page that are not in the docs draft, and the other
-  way round.
+- Removal PRs that do not link their DEPR ticket, and removals with no
+  ticket at all.
+- What was left out on purpose and why (added and removed in the same
+  window, dependency-bump noise).
+- Collector fixes made during the run.
 
-Hand both files to the person writing the notes. Do not open a PR against
-docs.openedx.org or edit the wiki unless asked; when asked, the draft goes
-in as a PR to `source/community/release_notes/<release>/`.
+## 4. Render and publish
 
-## 4. Record misses
+```
+uv run <this dir>/scripts/render.py --rst <scratch>/draft.rst --gaps <scratch>/gaps.md \
+    --json <scratch>/notes.json -o <scratch>/notes.html
+```
+
+The page has one block per RST section with a copy button, "Copy all
+RST", and the gaps below. When the Artifact tool is available, publish
+`notes.html` as an artifact and give the link; republish to the same path
+on later runs so the link stays the same. Otherwise hand over the HTML
+file.
+
+Do not open a PR against docs.openedx.org or edit the wiki unless asked;
+when asked, the draft goes in as a PR to
+`source/community/release_notes/<release>/`.
+
+## 5. Record misses
 
 Every run is a test of the pipeline. When a human finds a change the
 report did not flag, or flagged under the wrong signal, add a line to

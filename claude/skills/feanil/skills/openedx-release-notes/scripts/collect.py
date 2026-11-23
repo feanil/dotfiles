@@ -196,8 +196,9 @@ def board_tickets(since: dt.datetime) -> list[dict]:
             "closed_in_window": closed_in_window,
             "last_release_with_feature": i.get("last Release with Feature"),
             "earliest_release": fields.get("Earliest Open edX Named Release with Breaking Changes", ""),
-            "removal": fields.get("Removal", "")[:1500],
-            "replacement": fields.get("Replacement", "")[:1500],
+            # standard form: Removal / Replacement; fast-track form: Description / Task List
+            "removal": (fields.get("Removal") or fields.get("Description") or "")[:1500],
+            "replacement": (fields.get("Replacement") or fields.get("Task List") or "")[:1500],
             "prs": prs,
             "prs_in_window": prs_in_window,
         })
@@ -223,7 +224,10 @@ query($q: String!, $after: String) {
 
 
 def merged_prs(repo: str, since: dt.datetime) -> list[dict]:
-    q = f"repo:{repo} is:pr is:merged merged:>={since.strftime('%Y-%m-%dT%H:%M:%SZ')}"
+    # base: the default branch only. Backports and security fixes merged into
+    # release/<name> branches are not new in the next release.
+    base = gh_api(f"repos/{repo}")["default_branch"]
+    q = f"repo:{repo} is:pr is:merged base:{base} merged:>={since.strftime('%Y-%m-%dT%H:%M:%SZ')}"
     after, prs = None, []
     while True:
         data = graphql(PR_QUERY, q=q, **({"after": after} if after else {}))["data"]["search"]
