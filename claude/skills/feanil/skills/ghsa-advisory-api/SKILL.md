@@ -183,6 +183,13 @@ it is resent as a valid value.
 - A new credit is `state: "pending"` until the person accepts it, and
   acceptance is **per advisory**: accepting on one does not carry to another.
   Add credits well before publishing so there is time to accept.
+- **One credit per user.** `credits` is the whole list, and a login sent
+  twice with different types keeps only the last one: sending `reporter`
+  and `remediation_reviewer` for the same person left only
+  `remediation_reviewer` (verified 2026-11). When the reporter also
+  reviewed the fix, pick one type. To restore a dropped credit, PATCH the
+  list again; a credit the person had already accepted came back
+  `accepted`.
 
 ## Collaborators
 
