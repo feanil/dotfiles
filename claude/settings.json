@@ -115,5 +115,11 @@
   "skipWorkflowUsageWarning": false,
   "theme": "dark",
   "verbose": true,
-  "skipAutoPermissionPrompt": true
+  "idleCompaction": false,
+  "skipAutoPermissionPrompt": true,
+  "voiceEnabled": true,
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  }
 }
