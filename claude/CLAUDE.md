@@ -64,12 +64,16 @@ stable working rules for that repo, not state.
 - `~/.claude/skills` is a symlink into the public `feanil/dotfiles` repo.
   The `feanil` plugin there (`claude/skills/feanil/`, `/feanil:<skill>`)
   holds the generic skills: `pr-review-drafts`, `ghsa-advisory-api`,
-  `cvss4-scoring`, `git-history`. Anything there must be safe for the open
-  internet: generic `OWNER/REPO` and `GHSA-xxxx` placeholders, no
-  unpublished advisory ids, PR details, tokens or private URLs. Skill
-  changes get committed there with a conventional commit scoped `claude`.
-- Private or Open edX process skills go in `~/workdesk/plugin/skills/`
-  (the `workdesk` plugin, `/workdesk:<skill>`), never in dotfiles.
+  `cvss4-scoring`, `git-history`, plus Open edX process meant for others
+  to run too: `openedx-release-notes`, `openedx-security-advisory`.
+  Anything there must be safe for the open internet: generic `OWNER/REPO`
+  and `GHSA-xxxx` placeholders, no unpublished advisory ids (published
+  ones are fine), PR details, tokens or private URLs. Skill changes get
+  committed there with a conventional commit scoped `claude`.
+- Private process skills, and the private layer over a public one
+  (`workdesk:security-advisory` over `openedx-security-advisory`), go in
+  `~/workdesk/plugin/skills/` (the `workdesk` plugin,
+  `/workdesk:<skill>`), never in dotfiles.
 
 ## Git Workflow Preferences
 

@@ -76,6 +76,12 @@ so that line is what makes it fire.
 - `cvss4-scoring` - CVSS 4.0 base scoring, with `scripts/score.py`.
 - `git-history` - fixups, autosquash, reword and partial staging without a
   TTY, and the confirm-before-rebase rule.
+- `openedx-release-notes` - drafting Open edX release notes from what merged
+  since the last release cut.
+- `openedx-security-advisory` - the Open edX process for a security
+  advisory from report to published: the steps and three approval gates,
+  the openedx CVSS conventions, and repo profiles under `references/`.
+  Builds on `ghsa-advisory-api` and `cvss4-scoring`.
 
 Evals for the skills live in `claude/skills/feanil/evals/`; run one with
 
