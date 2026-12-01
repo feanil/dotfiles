@@ -49,6 +49,23 @@ GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>
 or `<sha>^`). Check with `git log --oneline <base>..HEAD` first that every
 `fixup!` target is in that range.
 
+## The message must match the content
+
+A `fixup!` keeps the target's message and drops its own. Before the
+autosquash, compare each fixup's diff against its target's subject and
+body. If the fixup changes what the commit does (a rule reversed, a scope
+widened, a behaviour the body describes now different), the message has to
+change too, in the same rebase:
+
+- commit it as `git commit --squash=<sha>` instead, and have `GIT_EDITOR`
+  write the corrected combined message; or
+- mark the target `reword` in the todo alongside the autosquash (see
+  "Reword, reorder, drop" below); or
+- for the latest commit, `git commit --amend -F <file>` right after.
+
+Include the old and new message in the rebase plan, and show the final
+message with the new sha afterwards.
+
 ## Reword, reorder, drop
 
 `GIT_SEQUENCE_EDITOR` runs against the rebase todo file; `GIT_EDITOR` runs
@@ -94,4 +111,5 @@ commit -a`, which sweep in files the session did not mean to touch.
 
 `git log --oneline <base>..HEAD` and `git diff <old-head>` (the pre-rebase
 sha from `git reflog`) to show the history changed and the tree did not,
-or changed only as intended. Report both.
+or changed only as intended. Then `git show --stat` each commit that took
+a fixup and check its message still describes its diff. Report all three.
