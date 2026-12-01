@@ -122,6 +122,19 @@ next candidate, not by starting it.
    - A side note in the email about a different module or root cause gets
      an Open questions entry, not a second advisory, until the sibling
      sweep in step 2 says whether it holds up.
+   - **Acknowledge** each new report email with the working group's form
+     reply, including a new report folded into an existing advisory as a
+     duplicate. A follow-up in a thread already under way gets a personal
+     reply instead, which the maintainer writes. The maintainer sends
+     either from the list, one email at a time: open the list archive
+     link, wait for "sent", then the next.
+
+     ```
+     Thank you for your email. We will investigate.
+
+     Best,
+     The Open edX Security Working Group
+     ```
 
 2. **Trace execution path, sibling sweep.** Start from the real entry
    point (REST endpoint, view, signal, task) and follow code to the
