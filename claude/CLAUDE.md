@@ -86,6 +86,9 @@ stable working rules for that repo, not state.
   any `git rebase`, explain the plan (which commits move, what messages
   change, what scripts will run) and wait for my explicit confirmation; a
   force-push afterwards needs its own confirmation.
+- A commit message must match the commit's content. When a fixup, squash
+  or amend changes a commit so its subject or body no longer describes it,
+  update the message in the same step, without waiting for me to ask.
 - Stage files by explicit pathspec (`git add path/to/file`).
 - When running git commands in a repo, `cd` into the repo directory first rather than
   using `git -C <path>` on every invocation.
