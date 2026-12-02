@@ -244,8 +244,9 @@ next candidate, not by starting it.
      Draft a short ask for the channel; the maintainer posts it. The ask
      carries the fork PR
      link, the size of the change, two or three sentences on the bug and
-     the fix, the one or two things worth a close look, and the hoped-for
-     landing window; no reporter names. When someone takes it, add their
+     the fix, and the one or two things worth a close look; no reporter
+     names and no landing date (it lands when the review is done). When
+     someone takes it, add their
      login as a collaborator on the advisory (that is what gives them the
      fork; `ghsa-advisory-api`, "Collaborators"), note them and the date
      in the item file, and check back if nobody has replied in a day.
