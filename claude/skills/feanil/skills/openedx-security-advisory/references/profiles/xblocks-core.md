@@ -11,7 +11,7 @@ GHSA-9mm6-78wg-c88r intake; `TBD` where not yet exercised.
   copy** in `xmodule/capa/` and takes a branch backport on
   openedx-platform instead.
 - **Default backport scope:** the lines openedx-platform pins:
-  `release/verawood` → xblocks-contrib 0.16.1, `master` → xblocks-core
+  `release/verawood` → xblocks-contrib 0.16.x, `master` → xblocks-core
   2.x. Cut a `release/*` branch per line from the pinned tag when needed
   (`release/0.16.x`).
 - **`patched_versions` form:** semver, one `vulnerabilities[]` row per
@@ -76,9 +76,26 @@ make quality          # ruff lint + format check, per Makefile
 
 Fix → `main` → semantic-release tags and publishes → bump the pin in
 openedx-platform (`make upgrade-package package=xblocks-core` on master;
-`requirements/edx/base.txt` on release branches). For the 0.16.x line, a
-release branch and a PyPI release under the old `xblocks-contrib` name:
-TBD whether the release workflow handles that.
+`requirements/edx/base.txt` on release branches).
+
+0.x lines (`release/0.16.x`, PyPI name `xblocks-contrib`): bump
+`__version__` in `xblocks_contrib/__init__.py` plus the CHANGELOG, push,
+then publish a GitHub release (`--target release/0.16.x --latest=false`).
+The branch's own `pypi-publish.yml` (`on: release: published`) builds and
+uploads. A release event runs the workflow file at the tagged commit, not
+main's.
+
+**Never build or upload a release by hand.** The compiled CSS/JS under
+each block's `public/` is webpack output and gitignored, so a fresh
+checkout has none. `python -m build` (or `setup.py sdist bdist_wheel` on
+0.x, or a local `semantic-release version` on main, whose
+`build_command` is Python-only) packages whatever exists and does not
+fail. Only CI runs `npm ci && npm run build` first. xblocks-contrib
+0.16.2 shipped this way (2026-11-25): the hand upload had no bundles,
+then CI's correct build got a duplicate-filename 400 from PyPI, and
+it needed a new version to republish. If a hand build is ever unavoidable, run
+`npm ci && npm run build` first and compare the wheel's file list against
+the previous release (`unzip -Z1 <whl> | grep public/`).
 
 ## Quirks
 
