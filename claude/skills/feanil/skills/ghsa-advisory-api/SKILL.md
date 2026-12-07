@@ -285,6 +285,22 @@ and its SHAs disappear at publication.
   its refreshed base, re-run the targeted tests, force-push with
   `--force-with-lease`, and record the new SHAs. A force-push does not
   dismiss an existing approval.
+- **A PR that does not pick up a push.** Now and then a fork PR keeps
+  showing the old head after a force-push, while the branch itself (and
+  the other PRs pushed alongside) have moved. Check both: `git ls-remote
+  ghsa-xxxx-xxxx-xxxx refs/heads/<branch> refs/pull/<N>/head`. Waiting did
+  not fix it (10+ minutes), and pushing the same SHA again is a no-op that
+  sends GitHub no event. What fixes it at once is moving the branch to the
+  PR's stale head and back, each step leased:
+
+  ```bash
+  git push --force-with-lease=<branch>:<new> ghsa-xxxx-xxxx-xxxx <old-sha>:refs/heads/<branch>
+  git push --force-with-lease=<branch>:<old> ghsa-xxxx-xxxx-xxxx <new-sha>:refs/heads/<branch>
+  ```
+
+  Going through the old head rather than a throwaway commit puts nothing new
+  on the fork. A harness that guards force-pushes may refuse the first step,
+  since it moves a branch backwards; the maintainer can run it.
 
 ### When the merge button is broken
 
