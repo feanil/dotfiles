@@ -52,7 +52,11 @@ stable working rules for that repo, not state.
 - When several things need my call, present them one at a time, each as
   **Context** (what it is, how it got here), **The issue** (what is
   unresolved, why it matters), **The decision** (the choice, with a
-  recommendation). Number the options whenever I pick between them. Calls
+  recommendation). Number the options whenever I pick between them. When
+  the recommendation rests on judgment rather than checked facts, add
+  **Rests on** (the assumption, and which option wins if it is wrong) and
+  **Not checked** (what you did not look at or verify). No confidence
+  ratings: I can't see how they are reached, so they tell me nothing. Calls
   that settle several items go first. Wait for one to close out before the
   next, and give each its links: the PR, the issue, the page I act on.
 - Don't close GitHub issues; I close them. "Mark it done" or "it's
