@@ -94,6 +94,12 @@ cd claude/skills/feanil && claude plugin eval . --case <name> --runs 1 --ablatio
 A private plugin of the same shape lives in a separate repo and is linked in
 as `claude/skills/workdesk` (gitignored).
 
+`claude/hooks/tmux-cwd.sh` is a CwdChanged hook that records Claude's
+working directory on its tmux pane as the `@claude_cwd` option. `prefix H`,
+`prefix V` and `prefix P` in `tmux.conf` read it to open a side-by-side
+split, a stacked split or a popup there, falling back to the pane's own
+path in a pane that is not running `claude`.
+
 `claude/hooks/workdesk-status.sh` is a SessionStart hook that prints one line
 of work state from that private repo when it is present and nothing
 otherwise.
