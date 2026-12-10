@@ -21,8 +21,8 @@ stable working rules for that repo, not state.
   stop; do not edit, refactor or "improve" anything off the back of a
   question unless I ask for the change.
 - Where possible use the dedicated file tools (Read, Edit) before bash.
-- Run each shell command as its own Bash call; don't chain with `&&` or `||`
-  unless it is necessary.
+- Run each shell command as its own Bash call; don't chain with `&&`, `||`
+  or `;` unless it is necessary.
 - Always run `cd ` commands separately from other commands.
     - The bash tools preserves the folder you're in between tool calls.
 - My wall-clock time is the expensive resource. Before starting anything that
@@ -67,10 +67,8 @@ stable working rules for that repo, not state.
 
 - `~/.claude/skills` is a symlink into the public `feanil/dotfiles` repo.
   The `feanil` plugin there (`claude/skills/feanil/`, `/feanil:<skill>`)
-  holds the generic skills: `pr-review-drafts`, `ghsa-advisory-api`,
-  `cvss4-scoring`, `git-history`, plus Open edX process meant for others
-  to run too: `openedx-release-notes`, `openedx-security-advisory`.
-  Anything there must be safe for the open internet: generic `OWNER/REPO`
+  holds the generic skills, plus Open edX process meant for others to run
+  too. Anything there must be safe for the open internet: generic `OWNER/REPO`
   and `GHSA-xxxx` placeholders, no unpublished advisory ids (published
   ones are fine), PR details, tokens or private URLs. Skill changes get
   committed there with a conventional commit scoped `claude`.
@@ -165,8 +163,6 @@ gh api repos/OWNER/REPO/pulls/NUMBER -X PATCH -f body="new body content"
 - Push PR branches straight to the upstream org repo (`origin`) when I have
   push access there, as on the openedx org. Don't create or push to personal
   forks. Security fixes still go through the advisory's temporary private fork.
-- Version bumps follow semantic versioning: use a **patch** bump for bug fixes,
-  **minor** for new features, **major** for breaking changes.
 - Do NOT include a "Test plan" section in PR descriptions without checking first.
   A checklist that just says "CI passes" is redundant noise.
 
