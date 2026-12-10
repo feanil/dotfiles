@@ -82,6 +82,8 @@ so that line is what makes it fire.
   advisory from report to published: the steps and three approval gates,
   the openedx CVSS conventions, and repo profiles under `references/`.
   Builds on `ghsa-advisory-api` and `cvss4-scoring`.
+- `pane` - `/feanil:pane [h|v|popup]` opens a tmux pane in the directory
+  Claude is working in, by running `scripts/pane.sh` as the skill loads.
 
 Evals for the skills live in `claude/skills/feanil/evals/`; run one with
 
