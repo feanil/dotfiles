@@ -1,6 +1,6 @@
 ---
 name: pane
-description: Open a tmux pane in the directory Claude is working in right now (a worktree or subdirectory it has cd'd into, not where Claude Code was launched), so the user can test or work there by hand. Use when the user types /pane or says "open a pane here", "give me a shell there", "split a pane in that worktree", or "pop up a terminal". Takes h (side by side, the default), v (stacked) or popup (floating).
+description: Open a tmux pane in the directory Claude is working in right now (a worktree or subdirectory it has cd'd into, not where Claude Code was launched), so the user can test or work there by hand. Use when the user types /pane or says "open a pane here", "give me a shell there", "split a pane in that worktree", or "pop up a terminal". Takes h (one pane above the other, the default), v (side by side) or popup (floating).
 argument-hint: "[h|v|popup]"
 allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/pane.sh" *)
 ---

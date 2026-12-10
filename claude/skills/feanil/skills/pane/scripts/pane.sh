@@ -5,8 +5,10 @@
 # where the claude process was started.
 #
 # usage: pane.sh [h|v|popup] [dir]
-#   h      side by side (tmux split-window -h), the default
-#   v      stacked (tmux split-window -v)
+#   h      one above the other, a horizontal divider; the default
+#   v      side by side, a vertical divider
+# The letters name the divider, which is the opposite of tmux's own flags:
+# tmux split-window -v stacks and -h puts panes side by side.
 #   popup  floating popup, closes when its shell exits
 #   dir    directory to open in, default $PWD
 mode="${1:-h}"
@@ -23,10 +25,10 @@ fi
 
 case "$mode" in
     h|horizontal)
-        tmux split-window -h -t "$TMUX_PANE" -c "$dir" || exit 1
+        tmux split-window -v -t "$TMUX_PANE" -c "$dir" || exit 1
         ;;
     v|vertical)
-        tmux split-window -v -t "$TMUX_PANE" -c "$dir" || exit 1
+        tmux split-window -h -t "$TMUX_PANE" -c "$dir" || exit 1
         ;;
     p|popup|float|floating)
         # display-popup blocks until the popup closes, so detach from it.
